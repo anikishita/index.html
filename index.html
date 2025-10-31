@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PE Online Exam</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+    .container {
+      max-width: 600px;
+      margin: 30px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h1 {
+      color: #333;
+    }
+    button {
+      margin: 10px;
+      padding: 10px 20px;
+      background: #4CAF50;
+      border: none;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #45a049;
+    }
+    .question {
+      margin: 20px 0;
+      text-align: left;
+    }
+    .hidden {
+      display: none;
+    }
+    .choice {
+      display: block;
+      margin: 5px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>PE Online Exam — Demo</h1>
+    <div id="login-section">
+      <h3>Register / Login</h3>
+      <input type="text" id="username" placeholder="Enter your name" />
+      <br><button onclick="startExam()">Start Exam</button>
+    </div>
+
+    <div id="exam-section" class="hidden">
+      <h3 id="subject-title"></h3>
+      <div id="question-container"></div>
+      <button onclick="nextQuestion()">Next Question</button>
+    </div>
+
+    <div id="result-section" class="hidden">
+      <h3>Exam Finished!</h3>
+      <p id="result"></p>
+      <button onclick="retakeExam()">Retake Exam</button>
+    </div>
+  </div>
+
+  <script>
+    const subjects = ["Fitness", "Team Sports", "Anatomy", "Health", "First Aid"];
+    let questionBank = {
+      "Fitness": [
+        { q: "What does 'aerobic' mean?", choices: ["With oxygen", "Without oxygen", "Fast exercise"], a: 0 },
+        { q: "How many minutes of moderate exercise is recommended daily?", choices: ["10", "30", "60"], a: 1 },
+      ],
+      "Team Sports": [
+        { q: "How many players in a basketball team on court?", choices: ["5", "7", "11"], a: 0 },
+        { q: "Which sport uses a shuttlecock?", choices: ["Volleyball", "Badminton", "Tennis"], a: 1 },
+      ],
+      "Anatomy": [
+        { q: "Which organ pumps blood?", choices: ["Lungs", "Heart", "Liver"], a: 1 },
+        { q: "How many bones in adult human body?", choices: ["206", "208", "205"], a: 0 },
+      ],
+      "Health": [
+        { q: "What vitamin is from sunlight?", choices: ["A", "B", "D"], a: 2 },
+        { q: "Which nutrient builds muscle?", choices: ["Protein", "Fat", "Carbs"], a: 0 },
+      ],
+      "First Aid": [
+        { q: "What is CPR used for?", choices: ["Heart failure", "Fractures", "Bleeding"], a: 0 },
+        { q: "What number to call in emergency?", choices: ["111", "911", "888"], a: 1 },
+      ]
+    };
+
+    let username = "";
+    let currentSubject = 0;
+    let currentQuestion = 0;
+    let score = 0;
+    let questions = [];
+
+    function startExam() {
+      username = document.getElementById("username").value.trim();
+      if (!username) return alert("Please enter your name first.");
+      document.getElementById("login-section").classList.add("hidden");
+      document.getElementById("exam-section").classList.remove("hidden");
+      loadSubject();
+    }
+
+    function loadSubject() {
+      if (currentSubject >= subjects.length) {
+        endExam();
+        return;
+      }
+      const subject = subjects[currentSubject];
+      document.getElementById("subject-title").textContent = "Subject: " + subject;
+      questions = questionBank[subject];
+      currentQuestion = 0;
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const container = document.getElementById("question-container");
+      const q = questions[currentQuestion];
+      container.innerHTML = `
+        <div class="question">
+          <strong>${q.q}</strong>
+          ${q.choices.map((c, i) => `<label class='choice'><input type='radio' name='choice' value='${i}'> ${c}</label>`).join("")}
+        </div>
+      `;
+    }
+
+    function nextQuestion() {
+      const selected = document.querySelector("input[name='choice']:checked");
+      if (!selected) return alert("Please select an answer.");
+      if (parseInt(selected.value) === questions[currentQuestion].a) score++;
+      currentQuestion++;
+      if (currentQuestion < questions.length) {
+        showQuestion();
+      } else {
+        currentSubject++;
+        loadSubject();
+      }
+    }
+
+    function endExam() {
+      document.getElementById("exam-section").classList.add("hidden");
+      document.getElementById("result-section").classList.remove("hidden");
+      document.getElementById("result").textContent = `${username}, your total score is ${score}/${subjects.length * 2}.`;
+    }
+
+    function retakeExam() {
+      currentSubject = 0;
+      currentQuestion = 0;
+      score = 0;
+      document.getElementById("result-section").classList.add("hidden");
+      document.getElementById("exam-section").classList.remove("hidden");
+      loadSubject();
+    }
+  </script>
+</body>
+</html>
